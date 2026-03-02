@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kenya PAYE Tax Calculator</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Space+Grotesk:wght@300..700&display=swap"
+        rel="stylesheet">
+
+    <!-- jsPDF Library for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- Custom CSS (Looks in the same folder) -->
+    <link rel="stylesheet" href="CSS/style.css">
+</head>
+
+<body>
+    <div class="min-h-screen flex flex-col lg:flex-row">
+        <!-- Left Panel - Orange Input Section -->
+        <div class="orange-panel w-full lg:w-[400px] xl:w-[440px] p-8 lg:p-10 flex-shrink-0 relative">
+            <div class="float-particle" style="top: 20%; left: 10%;"></div>
+            <div class="float-particle" style="top: 60%; left: 80%; animation-delay: -5s;"></div>
+            <div class="float-particle" style="top: 80%; left: 30%; animation-delay: -10s;"></div>
+
+            <div class="relative z-10">
+                <div class="animate-left delay-1">
+                    <h2 class="font-display text-white text-2xl font-bold mb-2">Payroll Data</h2>
+                    <p class="text-white/70 text-sm mb-6">Enter employee salary details</p>
+                </div>
+
+                <form id="payrollForm" class="space-y-4">
+                    <!-- Employee Details -->
+                    <div class="animate-left delay-2">
+                        <label class="label-white">Employee Name</label>
+                        <input type="text" id="employeeName" class="input-field" placeholder="John Doe" required>
+                    </div>
+
+                    <div class="animate-left delay-3">
+                        <label class="label-white">ID Number</label>
+                        <input type="text" id="idNumber" class="input-field" placeholder="12345678" required>
+                    </div>
+
+                    <div class="animate-left delay-4">
+                        <label class="label-white">Month & Year</label>
+                        <div class="flex gap-3">
+                            <select id="month" class="select-field flex-1">
+                                <option value="January">January</option>
+                                <option value="February">February</option>
+                                <option value="March">March</option>
+                                <option value="April">April</option>
+                                <option value="May">May</option>
+                                <option value="June">June</option>
+                                <option value="July">July</option>
+                                <option value="August">August</option>
+                                <option value="September">September</option>
+                                <option value="October">October</option>
+                                <option value="November">November</option>
+                                <option value="December" selected>December</option>
+                            </select>
+                            <select id="year" class="select-field w-28">
+                                <option value="2024">2024</option>
+                                <option value="2025" selected>2025</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="animate-left delay-5">
+                        <label class="label-white">Basic Pay (KES)</label>
+                        <input type="text" id="basicPay" class="input-field" placeholder="e.g. 100,000"
+                            inputmode="numeric" required>
+                    </div>
+
+                    <div class="animate-left delay-5">
+                        <label class="label-white">Allowances (KES)</label>
+                        <input type="text" id="allowances" class="input-field" placeholder="e.g. 20,000"
+                            inputmode="numeric">
+                    </div>
+
+                    <div class="animate-left delay-6">
+                        <label class="label-white">Deductions (KES)</label>
+                        <input type="text" id="deductions" class="input-field" placeholder="e.g. 5,000 (Pension)"
+                            inputmode="numeric">
+                    </div>
+
+                    <div class="pt-2 space-y-3 animate-left delay-6">
+                        <label class="checkbox-custom text-white/90 text-sm">
+                            <input type="checkbox" id="isResident" checked>
+                            <span class="checkbox-box">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                            </span>
+                            Kenya Resident
+                        </label>
+
+                        <label class="checkbox-custom text-white/90 text-sm">
+                            <input type="checkbox" id="hasInsurance">
+                            <span class="checkbox-box">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                            </span>
+                            Has Insurance Relief
+                        </label>
+
+                        <label class="checkbox-custom text-white/90 text-sm">
+                            <input type="checkbox" id="hasDisability">
+                            <span class="checkbox-box">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                            </span>
+                            Person with Disability
+                        </label>
+                    </div>
+
+                    <div class="pt-4 animate-left delay-6">
+                        <button type="submit" class="calculate-btn w-full">
+                            CALCULATE & SAVE
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right Panel - Results & Info -->
+        <div class="flex-1 p-6 lg:p-10 overflow-y-auto">
+            <div class="max-w-4xl mx-auto">
+                <div class="animate-right delay-1">
+                    <h1 class="font-display text-3xl lg:text-4xl font-bold text-gray-900 mb-3">
+                        Best PAYE Tax Calculator for Kenya
+                    </h1>
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="pulse-dot"></div>
+                        <span class="text-sm text-gray-500">Updated for 2024/2025 Tax Year</span>
+                    </div>
+                </div>
+
+                <p class="text-gray-600 mb-8 animate-right delay-2 leading-relaxed">
+                    Kenya's <strong>Pay As You Earn (PAYE)</strong> is a method of collecting income tax from
+                    individuals. This calculator uses the latest tax rates from the <strong>2023 Finance Act</strong>.
+                </p>
+
+                <!-- Results Card -->
+                <div id="resultsCard" class="results-card mb-8">
+                    <div class="bg-gray-50 px-5 py-4 border-b border-gray-200 flex justify-between items-center">
+                        <h3 class="font-display font-semibold text-lg">Tax Calculation Results</h3>
+                        <span id="employeeDisplay" class="text-sm text-gray-500"></span>
+                    </div>
+
+                    <div class="result-row">
+                        <span class="text-gray-600">Gross Income</span>
+                        <span class="font-semibold" id="grossIncome">KES 0.00</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="text-gray-600">PAYE Tax</span>
+                        <span class="font-semibold text-red-600" id="payeTax">KES 0.00</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="text-gray-600">NSSF Contribution</span>
+                        <span class="font-semibold" id="nssf">KES 0.00</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="text-gray-600">SHIF (SHA)</span>
+                        <span class="font-semibold" id="shif">KES 0.00</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="text-gray-600">Housing Levy (1.5%)</span>
+                        <span class="font-semibold" id="housingLevy">KES 0.00</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="text-gray-600">Total Deductions</span>
+                        <span class="font-semibold text-red-600" id="totalDeductions">KES 0.00</span>
+                    </div>
+                    <div class="result-row net">
+                        <span class="font-medium">Net Income</span>
+                        <span class="font-bold text-xl" id="netIncome">KES 0.00</span>
+                    </div>
+
+                    <!-- Download Button Section -->
+                    <div class="p-4 bg-gray-50 border-t border-gray-200">
+                        <button onclick="generatePDF()" class="calculate-btn w-full bg-green-600 hover:bg-green-700">
+                            DOWNLOAD PDF
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                    <div class="stat-card animate-up delay-2">
+                        <div class="text-2xl font-display font-bold text-gray-900">10%</div>
+                        <div class="text-sm text-gray-500">Lowest Rate</div>
+                    </div>
+                    <div class="stat-card animate-up delay-3">
+                        <div class="text-2xl font-display font-bold text-gray-900">35%</div>
+                        <div class="text-sm text-gray-500">Highest Rate</div>
+                    </div>
+                    <div class="stat-card animate-up delay-4">
+                        <div class="text-2xl font-display font-bold text-gray-900">KES 2,400</div>
+                        <div class="text-sm text-gray-500">Personal Relief</div>
+                    </div>
+                    <div class="stat-card animate-up delay-5">
+                        <div class="text-2xl font-display font-bold text-gray-900">KES 24,000</div>
+                        <div class="text-sm text-gray-500">Min Taxable</div>
+                    </div>
+                </div>
+
+                <!-- Tax Brackets Table -->
+                <div class="bg-white rounded-xl border border-gray-200 overflow-hidden mb-8 animate-right delay-3">
+                    <div class="px-5 py-4 bg-gray-50 border-b border-gray-200">
+                        <h3 class="font-display font-semibold text-lg">Tax Brackets (2023 Finance Act)</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="tax-table">
+                            <thead>
+                                <tr>
+                                    <th>Monthly Income (KES)</th>
+                                    <th>Tax Rate</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="font-medium">0 - 24,000</td>
+                                    <td>10%</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-medium">24,001 - 32,333</td>
+                                    <td>25%</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-medium">32,334 - 500,000</td>
+                                    <td>30%</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-medium">500,001 - 800,000</td>
+                                    <td>32.5%</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-medium">Above 800,000</td>
+                                    <td>35%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Custom JS (Loads last to ensure page elements exist) -->
+    <script src="JS/script.js"></script>
+</body>
+
+</html>
